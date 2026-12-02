@@ -29,14 +29,18 @@ from typing import Optional
 from urllib.parse import urlparse, parse_qs, unquote, quote_plus
 
 import requests
+from dotenv import load_dotenv
 from playwright.async_api import TimeoutError as PlaywrightTimeoutError, async_playwright
 
 # ---------------- CONFIG ----------------
-N8N_PRODUCTION_WEBHOOK = "http://localhost:5678/webhook/tiktok-leads"
-SEEN_FILE = os.path.expanduser("~/tiktok-scraper/seen_creators.txt")
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+load_dotenv(os.path.join(BASE_DIR, ".env"))
+STATE_DIR = os.path.expanduser(os.getenv("SCRAPER_STATE_DIR", "~/tiktok-scraper"))
+N8N_PRODUCTION_WEBHOOK = os.getenv("N8N_WEBHOOK_URL", "http://localhost:5678/webhook/tiktok-leads")
+SEEN_FILE = os.path.expanduser(os.getenv("SCRAPER_SEEN_FILE", os.path.join(STATE_DIR, "seen_creators.txt")))
 CANDIDATE_QUEUE_FILE = os.path.join(os.path.dirname(SEEN_FILE), "candidate_queue.sqlite3")
-BACKUP_LEADS_FILE = os.path.expanduser("~/tiktok-scraper/leads_backup.jsonl")
-USER_DATA_DIR = os.path.expanduser("~/tiktok-scraper/browser_profile")
+BACKUP_LEADS_FILE = os.path.expanduser(os.getenv("SCRAPER_BACKUP_FILE", os.path.join(STATE_DIR, "leads_backup.jsonl")))
+USER_DATA_DIR = os.path.expanduser(os.getenv("SCRAPER_BROWSER_PROFILE", os.path.join(STATE_DIR, "browser_profile")))
 
 # Follower boundaries
 MIN_FOLLOWERS = 10
